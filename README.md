@@ -1,111 +1,99 @@
 # PixelFrame
 
-**PixelFrame** is a real-time browser-based augmented reality (AR) experience that transforms your live camera appearance into a Minecraft-inspired 3D voxel avatar inside a rectangular portal framed by your hands.
+**PixelFrame** is a local CLI augmented reality desktop application. Run it from your terminal to open a clean camera window—raise both hands to form a rectangular frame, and see yourself transformed in real time into a 3D Minecraft-inspired voxel avatar inside that frame.
 
-All computer vision, person segmentation, 3D voxelization, rendering, and media recording run 100% locally in your browser with no backend required.
-
----
-
-## Features
-
-- **Live Camera Management**: Front-facing default camera, mobile/desktop adaptive constraints, camera switching, horizontal mirror toggle, graceful permission/device error handling, and full track cleanup on reset/exit.
-- **Dual-Hand Framing Gesture Recognition**: Powered by MediaPipe `HandLandmarker` (21 landmarks per hand), detecting two-hand rectangular framing gestures with multi-frame lock hysteresis, grace-period resilience against brief occlusions, and One-Euro adaptive coordinate smoothing.
-- **Real-Time Person Segmentation**: Powered by MediaPipe `ImageSegmenter` (`selfie_segmenter`) with temporal EMA smoothing on downsampled analysis frames to reduce edge flickering across varying lighting conditions.
-- **Volumetric 3D Voxel Transformation Engine**: Converts the segmented silhouette and live clothing/skin colors into a multi-layer 3D Minecraft-inspired block character using a 2D silhouette distance transform, neckline detection, voxelized facial/hair features, three-point lighting, and a single pre-allocated `THREE.InstancedMesh` draw call.
-- **AR Portal Framing**: Aligns the 3D voxel portal with the viewport-cropped (`object-fit: cover`) video feed via Three.js perspective projection and WebGL scissor clipping.
-- **Quality Presets**: Instant switching between **Eco** (`22×30`), **Balanced** (`30×40`), and **Ultra** (`38×50`) voxel grids and CV intervals.
-- **Media Export**:
-  - **PNG Screenshot**: Composites the live camera feed, 3D WebGL voxel portal, and viewfinder brackets into a downloadable PNG.
-  - **Video Recording**: Records the combined AR scene using `MediaRecorder` (`captureStream(30)`) with optional microphone audio mixing, live duration counter, codec auto-selection, preview playback, and download.
+No web server, no browser, no cluttered UI buttons.
 
 ---
 
-## Technology Stack
+## Requirements
 
-- **UI & State**: React 19, TypeScript, CSS Modules
-- **Build Tooling**: Vite 8
-- **3D Rendering**: Three.js (`WebGLRenderer`, `InstancedMesh`, procedural block textures)
-- **Computer Vision**: `@mediapipe/tasks-vision` (`HandLandmarker`, `ImageSegmenter`)
-- **Testing**: Vitest, Testing Library, jsdom, Playwright
-- **CI/CD**: GitHub Actions + GitHub Pages
+- **Python**: `3.10`, `3.11`, or `3.12` (MediaPipe wheels require Python `< 3.13`)
+- **Webcam**: Built-in or USB camera
+- **OS**: Windows, macOS, or Linux (OpenGL 3.3 GPU recommended; falls back to CPU automatically)
 
 ---
 
-## Local Installation & Commands
+## Download & Install
 
-### Prerequisites
-
-- Node.js 20+ (tested on Node 24)
-- npm 10+
-
-### Setup
+### 1. Clone the repository
 
 ```bash
-npm install
+git clone https://github.com/akshxdhh/PixelFrame.git
+cd PixelFrame
 ```
 
-`postinstall` automatically runs `node scripts/sync-mediapipe.mjs` to copy the MediaPipe WebAssembly runtime into `public/mediapipe/wasm/`.
+### 2. Create a virtual environment & install
 
-### Development
+**Option A — Using `uv` (recommended, handles Python 3.12 automatically):**
 
 ```bash
-npm run dev
+uv venv --python 3.12
+# Windows:
+.venv\Scripts\activate
+# macOS / Linux:
+source .venv/bin/activate
+
+uv pip install -e .
 ```
 
-### Verification & Testing
+**Option B — Using standard `pip` (with Python 3.10–3.12):**
 
 ```bash
-# TypeScript validation
-npm run typecheck
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS / Linux:
+source .venv/bin/activate
 
-# ESLint
-npm run lint
-
-# Unit & component tests (Vitest)
-npm run test
-
-# Full verification (typecheck + lint + test + production build)
-npm run verify
-
-# End-to-end browser tests (Playwright)
-npm run test:e2e
+pip install -e .
 ```
-
-### Production Build
-
-```bash
-npm run build
-npm run preview
-```
-
-For GitHub Pages builds, `vite.config.ts` automatically sets `base` to `/<repo-name>/` when `GITHUB_REPOSITORY` is present, or you can override it with `VITE_BASE_PATH=/your-subpath/ npm run build`.
 
 ---
 
-## Deployment (GitHub Pages)
+## How to Use
 
-The workflow at `.github/workflows/deploy.yml` runs on every push to `main` or `master`:
+Start PixelFrame from your terminal:
 
-1. Runs `npm run typecheck`, `npm run lint`, and `npm run test`.
-2. Builds `dist/` with the repository's `GITHUB_REPOSITORY` base path.
-3. Uploads the Pages artifact and deploys using `actions/deploy-pages@v4`.
+```bash
+pixelframe
+```
 
-In your GitHub repository settings, ensure **Settings → Pages → Source** is set to **GitHub Actions**.
+*(Or run directly as a module: `python -m pixelframe`)*
+
+1. On first run, PixelFrame downloads the three MediaPipe models (`hand_landmarker.task`, `selfie_segmenter.tflite`, `blaze_face_short_range.tflite`) into `~/.cache/pixelframe/models`.
+2. A clean camera window opens immediately.
+3. **Raise both hands** to frame your face and upper body—your framed region transforms into a 3D voxel avatar in real time.
+
+### Keyboard Controls
+
+- **`q`** or **`ESC`** (or close the window): Quit
+- **`s`**: Save a PNG snapshot into `./captures/`
+
+### Optional CLI Flags
+
+```bash
+pixelframe --camera 0        # Choose camera index (default: 0)
+pixelframe --voxel-size 14   # Block size in pixels (default: 14)
+pixelframe --width 1280 --height 720
+pixelframe --no-mirror       # Disable horizontal mirroring
+```
 
 ---
 
-## Browser & Camera Requirements
+## Tech Stack
 
-- Modern Chromium (Chrome / Edge), Safari, or Firefox with WebGL and `getUserMedia` support.
-- Camera access requires **HTTPS** (provided automatically by GitHub Pages) or `localhost` / `127.0.0.1`.
-- Video recording requires `MediaRecorder` and `HTMLCanvasElement.captureStream()` support (Chrome, Edge, Firefox; Safari support varies by version/codec).
-- Initial startup downloads MediaPipe model weights (`hand_landmarker.task` ~7.8 MB and `selfie_segmenter.tflite` ~250 KB) from Google's MediaPipe CDN over HTTPS.
+- **Language / CLI**: Python 3.12 (`argparse`, `setuptools`)
+- **Camera & Window**: OpenCV (`opencv-python`)
+- **Hand, Face & Segmentation**: MediaPipe Tasks (`HandLandmarker`, `ImageSegmenter`, `FaceDetector`)
+- **3D Voxel Rendering**: ModernGL GPU instanced 3D cubes (`moderngl`) + NumPy (`numpy`), with automatic OpenCV CPU fallback
 
 ---
 
-## Known Limitations
+## Development & Tests
 
-- **Single-person framing**: Designed primarily for one person centered inside the two-hand rectangular frame.
-- **Lighting & extreme poses**: Very low light, heavy backlighting, or fast motion blur can degrade MediaPipe hand landmark confidence and silhouette edges.
-- **Safari / iOS MediaRecorder quirks**: Some iOS Safari versions do not support `video/webm` in `MediaRecorder` and may fall back to MP4 or disable recording when unsupported.
-- **Physical hardware testing**: Automated CI and browser verification use synthetic streams and mocked camera inputs; live webcam tracking quality depends on real lighting and camera hardware.
+```bash
+pip install -e ".[dev]"
+ruff check src tests
+pytest -v
+```

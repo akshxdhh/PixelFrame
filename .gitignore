@@ -1,33 +1,21 @@
-# Dependencies
-node_modules/
-.pnp
-.pnp.*
-
-# Build outputs
+# Python / Virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 dist/
-dist-ssr/
-*.local
-*.tsbuildinfo
+build/
 
-# Synced vendor WASM (rebuilt automatically via postinstall/dev/build)
-public/mediapipe/wasm/
+# Downloaded MediaPipe task models (cached automatically on first run)
+models/
 
-# Test & coverage outputs
-coverage/
-playwright-report/
-test-results/
-.vitest/
+# Local snapshot captures
+captures/
 
-# Environment & secrets
+# Environment / OS
 .env
-.env.*
-!.env.example
-
-# OS & Editor artifacts
 .DS_Store
 Thumbs.db
-*.log
-npm-debug.log*
-.vscode/*
-!.vscode/extensions.json
-.idea/
