@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Synced vendor WASM (rebuilt automatically via postinstall/dev/build)
+public/mediapipe/wasm/
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea/
